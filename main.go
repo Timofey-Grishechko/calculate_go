@@ -1,7 +1,6 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 	"log"
 )
@@ -27,9 +26,28 @@ func readConsole(a, b *int, oper *string) (err error) {
 
 func divide(a, b int) (int, error) {
 	if b == 0 {
-		return 0, errors.New("Ошибка деления на ноль")
+		return 0, fmt.Errorf("Ошибка деления на ноль")
 	}
 	return a / b, nil
+}
+
+func calculate(a, b int, oper string) (int, error) {
+	switch oper {
+	case "+":
+		return a + b, nil
+	case "-":
+		return a - b, nil
+	case "*":
+		return a * b, nil
+	case "/":
+		result, err := divide(a, b)
+		if err != nil {
+			return divide(a, b)
+		}
+		return result, nil
+	default:
+		return 0, fmt.Errorf("неизвестная операция %s", oper)
+	}
 }
 
 func main() {
@@ -40,18 +58,10 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	switch operation {
-	case "+":
-		fmt.Println(a + b)
-	case "-":
-		fmt.Println(a - b)
-	case "*":
-		fmt.Println(a * b)
-	case "/":
-		result, err := divide(a, b)
-		if err != nil {
-			log.Fatal(err)
-		}
-		fmt.Println(result)
+	result, err := calculate(a, b, operation)
+	if err != nil {
+		log.Fatal(err)
 	}
+
+	fmt.Println(result)
 }
